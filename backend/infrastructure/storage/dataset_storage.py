@@ -20,7 +20,7 @@ class DatasetStorage:
 
     @staticmethod
     def _validate_id(value: str, field_name: str) -> None:
-        """Validate dataset and version identifiers."""
+        """Validate dataset, version, and change identifiers."""
 
         if (
             not isinstance(value, str)
@@ -60,9 +60,19 @@ class DatasetStorage:
         self._validate_id(dataset_id, "dataset_id")
         self._validate_id(checkpoint_id, "checkpoint_id")
 
-        return (
-            f"checkpoints/{dataset_id}/{checkpoint_id}.parquet"
-        )
+        return f"checkpoints/{dataset_id}/{checkpoint_id}.parquet"
+
+    def get_change_key(
+        self,
+        dataset_id: str,
+        change_id: str,
+    ) -> str:
+        """Return the change artifact storage key."""
+
+        self._validate_id(dataset_id, "dataset_id")
+        self._validate_id(change_id, "change_id")
+
+        return f"changes/{dataset_id}/{change_id}.parquet"
 
     def store_original(
         self,
@@ -108,6 +118,7 @@ class DatasetStorage:
             f"raw/{dataset_id}/",
             f"processed/{dataset_id}/",
             f"checkpoints/{dataset_id}/",
+            f"changes/{dataset_id}/",
         )
 
         for prefix in prefixes:

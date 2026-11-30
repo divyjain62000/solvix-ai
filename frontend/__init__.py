@@ -1,0 +1,1 @@
+"""SolvixAI Streamlit frontend."""

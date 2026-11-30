@@ -1,0 +1,208 @@
+/* SolvixAI — Global design system */
+
+:root {
+    --navy: #111827;
+    --navy-light: #1F2937;
+    --primary: #6366F1;
+    --primary-hover: #4F46E5;
+    --background: #F8FAFC;
+    --surface: #FFFFFF;
+    --border: #E5E7EB;
+    --text-primary: #111827;
+    --text-secondary: #6B7280;
+    --success: #16A34A;
+    --warning: #D97706;
+    --danger: #DC2626;
+}
+
+/* Application background */
+
+.stApp {
+    background-color: var(--background);
+    color: var(--text-primary);
+}
+
+/* Main content */
+
+.block-container {
+    max-width: 1440px;
+    padding-top: 2.2rem;
+    padding-bottom: 3rem;
+    padding-left: 3rem;
+    padding-right: 3rem;
+}
+
+/* Sidebar */
+
+section[data-testid="stSidebar"] {
+    background-color: var(--navy);
+    border-right: 1px solid #273244;
+}
+
+section[data-testid="stSidebar"] > div {
+    padding-top: 1.5rem;
+}
+
+section[data-testid="stSidebar"] * {
+    color: #E5E7EB;
+}
+
+/* Sidebar navigation */
+
+section[data-testid="stSidebar"] .stRadio > div {
+    gap: 0.35rem;
+}
+
+section[data-testid="stSidebar"] .stRadio label {
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.65rem;
+    transition: background-color 0.15s ease;
+}
+
+section[data-testid="stSidebar"] .stRadio label:hover {
+    background-color: #273244;
+}
+
+section[data-testid="stSidebar"] .stRadio label p {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Hide radio circles in sidebar navigation */
+
+section[data-testid="stSidebar"] .stRadio [data-testid="stMarkdownContainer"] {
+    margin-left: 0;
+}
+
+/* Typography */
+
+h1, h2, h3 {
+    color: var(--text-primary);
+    letter-spacing: -0.025em;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: 1.45rem;
+    font-weight: 650;
+}
+
+h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+/* Buttons */
+
+.stButton > button {
+    border-radius: 0.65rem;
+    min-height: 2.7rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+}
+
+.stButton > button[kind="primary"] {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.stButton > button[kind="primary"]:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+/* Metric cards */
+
+[data-testid="stMetric"] {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1.25rem 1.4rem;
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--text-primary);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+/* Cards */
+
+.solvix-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1.5rem;
+}
+
+.solvix-card-title {
+    font-size: 1.05rem;
+    font-weight: 650;
+    color: var(--text-primary);
+    margin-bottom: 0.45rem;
+}
+
+.solvix-card-description {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+/* Divider */
+
+hr {
+    border-color: var(--border);
+}
+
+/* Data tables */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+/* Upload area */
+
+[data-testid="stFileUploader"] {
+    background-color: var(--surface);
+    border: 1px dashed #CBD5E1;
+    border-radius: 1rem;
+    padding: 1rem;
+}
+
+/* Remove Streamlit's default top header */
+
+header[data-testid="stHeader"] {
+    background-color: transparent;
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+    .block-container {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+}
+
+@media (max-width: 600px) {
+    .block-container {
+        padding-top: 1.25rem;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+    }
+}

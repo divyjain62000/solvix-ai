@@ -8,8 +8,12 @@ from backend.core.ingestion.models import (
     IngestionResult,
     PersistentDatasetMetadata,
 )
+from backend.core.versioning.models import DatasetVersion
 from backend.infrastructure.database.repositories.dataset_metadata_repository import (
     DatasetMetadataRepository,
+)
+from backend.infrastructure.database.repositories.version_repository import (
+    VersionRepository,
 )
 from backend.infrastructure.storage.dataset_repository import DatasetRepository
 
@@ -21,6 +25,7 @@ class DatasetPersistenceService:
         self,
         dataset_repository: DatasetRepository | None = None,
         metadata_repository: DatasetMetadataRepository | None = None,
+        version_repository: VersionRepository | None = None,
     ) -> None:
         self.dataset_repository = (
             dataset_repository or DatasetRepository()
@@ -28,16 +33,22 @@ class DatasetPersistenceService:
         self.metadata_repository = (
             metadata_repository or DatasetMetadataRepository()
         )
+        self.version_repository = (
+            version_repository or VersionRepository()
+        )
 
     async def persist(
         self,
         result: IngestionResult,
         config: IngestionConfig,
     ) -> PersistentDatasetMetadata:
-        """Persist the original dataset, initial version, and metadata."""
+        """Persist original dataset, initial version, and metadata."""
 
         original_saved = False
-        version_saved = False
+        version_file_saved = False
+        version_metadata_saved = False
+
+        version_id = "v1"
 
         try:
             # 1. Persist immutable original CSV.
@@ -48,8 +59,6 @@ class DatasetPersistenceService:
             original_saved = True
 
             # 2. Persist initial dataset version as Parquet.
-            version_id = "v1"
-
             if result.dataframe is not None:
                 self.dataset_repository.save_version(
                     dataframe=result.dataframe,
@@ -69,15 +78,29 @@ class DatasetPersistenceService:
                     "IngestionResult contains no dataset data"
                 )
 
-            version_saved = True
+            version_file_saved = True
 
-            # 3. Prepare persistent ingestion configuration.
+            # 3. Register initial version in version history.
+            initial_version = DatasetVersion(
+                version_id=version_id,
+                dataset_id=result.dataset_id,
+                version_number=1,
+                parent_version_id=None,
+                operation_id=None,
+                checkpoint_reference=None,
+                description="Initial dataset version",
+            )
+
+            await self.version_repository.save(initial_version)
+            version_metadata_saved = True
+
+            # 4. Prepare persistent ingestion configuration.
             ingestion_config = asdict(config)
             ingestion_config["storage_dir"] = str(
                 ingestion_config["storage_dir"]
             )
 
-            # 4. Persist MongoDB metadata.
+            # 5. Persist dataset metadata.
             metadata = PersistentDatasetMetadata(
                 dataset_id=result.dataset_id,
                 filename=result.filename,
@@ -93,19 +116,33 @@ class DatasetPersistenceService:
             return metadata
 
         except Exception as persistence_error:
-            # Roll back files if persistence fails.
-            if version_saved:
+            # Roll back version metadata if it was saved.
+            if version_metadata_saved:
                 try:
-                    self.dataset_repository.delete_version(
+                    await self.version_repository.delete_by_id(
                         result.dataset_id,
-                        "v1",
+                        version_id,
                     )
                 except Exception as cleanup_error:
                     persistence_error.add_note(
-                        f"Failed to clean up initial version: "
+                        "Failed to clean up initial version metadata: "
                         f"{cleanup_error}"
                     )
 
+            # Roll back the Parquet version file.
+            if version_file_saved:
+                try:
+                    self.dataset_repository.delete_version(
+                        result.dataset_id,
+                        version_id,
+                    )
+                except Exception as cleanup_error:
+                    persistence_error.add_note(
+                        "Failed to clean up initial version file: "
+                        f"{cleanup_error}"
+                    )
+
+            # Roll back the original CSV.
             if original_saved:
                 try:
                     self.dataset_repository.delete_original(
@@ -113,7 +150,7 @@ class DatasetPersistenceService:
                     )
                 except Exception as cleanup_error:
                     persistence_error.add_note(
-                        f"Failed to clean up original dataset: "
+                        "Failed to clean up original dataset: "
                         f"{cleanup_error}"
                     )
 
