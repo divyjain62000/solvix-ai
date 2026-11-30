@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal, Iterator
+from typing import Literal, Iterator, Any
 from datetime import datetime
 
 import pandas as pd

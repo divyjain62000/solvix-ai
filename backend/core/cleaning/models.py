@@ -96,9 +96,6 @@ class CleaningOperationResult:
 
     parameters: dict[str, Any] = field(default_factory=dict)
 
-    # Reference to reversible changes stored outside memory.
-    change_reference: str | None = None
-
     executed_at: datetime = field(default_factory=datetime.now)
 
 
